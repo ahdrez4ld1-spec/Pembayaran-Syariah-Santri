@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pembayaran Syariah - Pondok Pesantren</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #2d5016;
+            --secondary-green: #4a7c28;
+            --light-green: #8fbf4a;
+            --pale-green: #e8f5e9;
+            --gold: #d4af37;
+            --cream: #faf8f3;
+            --brown: #8b4513;
+            --text-dark: #2c1810;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c28 50%, #8fbf4a 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="100" fill="rgba(255,255,255,0.03)">☪</text></svg>');
+            background-size: 100px 100px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Login Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.15);
+            overflow: hidden;
+            max-width: 480px;
+            width: 100%;
+            border: 2px solid var(--gold);
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            padding: 50px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .login-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 40px;
+            background: white;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .islamic-logo {
+            width: 90px;
+            height: 90px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            font-size: 3rem;
+            color: var(--primary-green);
+        }
+
+        .arabic-text {
+            font-family: 'Traditional Arabic', 'Amiri', serif;
+            font-size: 1.5rem;
+            margin: 10px 0;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--cream);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: white;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--gold), var(--primary-green));
+        }
+
+        .sidebar-header {
+            padding: 30px;
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 18px 30px;
+            display: flex;
+            align-items: center;
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: var(--pale-green);
+            border-left-color: var(--primary-green);
+            color: var(--primary-green);
+        }
+
+        .menu-item.active {
+            background: rgba(45, 80, 22, 0.1);
+            border-left-color: var(--primary-green);
+            color: var(--primary-green);
+        }
+
+        .menu-item i {
+            margin-right: 15px;
+            font-size: 1.3rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--gold), var(--primary-green));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--pale-green), rgba(212, 175, 55, 0.1));
+        }
+
+        /* Buttons */
+        .btn-islamic {
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+        }
+
+        .btn-islamic:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(45, 80, 22, 0.3);
+            color: white;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #f4e4bc);
+            color: var(--text-dark);
+        }
+
+        .btn-gold:hover {
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Tables */
+        .table-islamic {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .table-islamic thead {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+        }
+
+        .table-islamic th {
+            border: none;
+            padding: 20px;
+            font-weight: 600;
+        }
+
+        .table-islamic td {
+            padding: 20px;
+            border-top: 1px solid var(--pale-green);
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Prayer Time Widget */
+        .prayer-time {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .prayer-time h6 {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .prayer-time .time {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Student Card */
+        .student-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--pale-green);
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            border-color: var(--primary-green);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* Achievement Badge */
+        .achievement-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 5px;
+            background: linear-gradient(135deg, var(--gold), #f4e4bc);
+            color: var(--text-dark);
+        }
+
+        /* Schedule Card */
+        .schedule-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-green);
+            transition: all 0.3s;
+        }
+
+        .schedule-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Message Card */
+        .message-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--pale-green);
+            position: relative;
+        }
+
+        .message-card.unread {
+            border-left: 4px solid var(--gold);
+            background: linear-gradient(to right, rgba(212, 175, 55, 0.05), white);
+        }
+
+        /* Progress Bars */
+        .progress-custom {
+            height: 10px;
+            border-radius: 10px;
+            background: var(--pale-green);
+        }
+
+        .progress-bar-custom {
+            background: linear-gradient(90deg, var(--primary-green), var(--secondary-green));
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -300px;
+                z-index: 1000;
+                height: 100vh;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+        }
+
+        /* Loading */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .loading-spinner.active {
+            display: block;
+        }
+
+        .islamic-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--pale-green);
+            border-top: 5px solid var(--primary-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Form Controls */
+        .form-control-islamic {
+            border: 2px solid var(--pale-green);
+            border-radius: 12px;
+            padding: 12px 15px;
+            transition: all 0.3s;
+        }
+
+        .form-control-islamic:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.2rem rgba(45, 80, 22, 0.1);
+        }
+
+        /* Badge Styles */
+        .badge-islamic {
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Loading Spinner -->
+        <div class="loading-spinner">
+            <div class="islamic-spinner"></div>
+            <p class="mt-3 mb-0">Memproses...</p>
+        </div>
+
+        <!-- Login Page -->
+        <div id="loginPage" class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="islamic-logo">
+                        <span>☪</span>
+                    </div>
+                    <h3 class="mb-2">Pondok Pesantren Al Hadi 2</h3>
+                    <p class="arabic-text">٢ ا معهد الهادي</p>
+                    <p class="mb-0 opacity-75">Sistem Pembayaran Syariah</p>
+                </div>
+                <div class="p-4">
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="background: var(--pale-green); border: none;">
+                                    <i class="bi bi-person" style="color: var(--primary-green);"></i>
+                                </span>
+                                <input type="text" class="form-control form-control-islamic" id="username" placeholder="Masukkan username" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="background: var(--pale-green); border: none;">
+                                    <i class="bi bi-lock" style="color: var(--primary-green);"></i>
+                                </span>
+                                <input type="password" class="form-control form-control-islamic" id="password" placeholder="Masukkan password" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe">
+                                    Ingat saya
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-islamic w-100 mb-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+                        </button>
+                        <div class="text-center">
+                            <small class="text-muted">Demo: wali/wali123</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wali Dashboard -->
+        <div id="waliDashboard" class="dashboard-layout" style="display: none;">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h4 class="mb-2">Portal Wali Santri</h4>
+                    <p class="arabic-text mb-0">ولي الأمر</p>
+                    <small class="opacity-75">Pondok Pesantren Al Hadi 2</small>
+                </div>
+                <nav class="sidebar-menu">
+                    <a href="#" class="menu-item active" data-page="wali-overview">
+                        <i class="bi bi-house"></i>
+                        <span>Beranda</span>
+                    </a>
+                    <a href="#" class="menu-item" data-page="data-anak">
+                        <i class="bi bi-people"></i>
+                        <span>Data Anak</span>
+                    </a>
+                    <a href="#" class="menu-item" data-page="pembayaran">
+                        <i class="bi bi-cash-stack"></i>
+                        <span>Pembayaran</span>
+                    </a>
+                    <a href="#" class="menu-item" data-page="infaq">
+                        <i class="bi bi-heart"></i>
+                        <span>Infaq & Wakaf</span>
+                    </a>
+                    <a href="#" class="menu-item" data-page="prestasi">
+                        <i class="bi bi-trophy"></i>
+                        <span>Prestasi</span>
+                    </a>
+                    <a href="#" class="menu-item" data-page="jadwal">
+                        <i class="bi bi-calendar-week"></i>
+                        <span>Jadwal Kegiatan</span>
+                    </a>
+                    <a href="#" class="menu-item" data-page="pesan">
+                        <i class="bi bi-envelope"></i>
+                        <span>Pesan dari Abah Umik</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <div class="top-bar">
+                    <div>
+                        <h4 class="mb-1" id="pageTitle">Dashboard Wali Santri</h4>
+                        <small class="text-muted">Assalamu'alaikum, Bapak Ibu Wali Santri</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Prayer Time Widget -->
+                        <div class="prayer-time d-none d-lg-block">
+                            <h6>Waktu Shalat</h6>
+                            <div class="time">Ashar 15:30</div>
+                        </div>
+                        <div class="position-relative">
+                            <i class="bi bi-bell fs-5"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                2
+                            </span>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                <img src="https://picsum.photos/seed/wali/40/40" class="rounded-circle" alt="Wali">
+                                <span>Wali Santri</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Keluar</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Beranda Content -->
+                <div id="wali-overview" class="page-content active">
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="stat-card">
+                                <h5 class="mb-3">Data Santri</h5>
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <img src="https://picsum.photos/seed/santri1/70/70" class="rounded-circle" alt="Santri">
+                                    <div>
+                                        <h6 class="mb-0">M Agul Dinata</h6>
+                                        <small class="text-muted">Sekolah:MAN 3 Kelas X-7 | NIS: 2023001</small>
+                                        <div class="mt-2">
+                                            <span class="badge badge-islamic bg-success">Aktif</span>
+                                            <span class="badge badge-islamic bg-info">Hafal Imriti 80 Bait</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stat-card">
+                                <h5 class="mb-3">Status Pembayaran Syariah</h5>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>SPP November 2024</span>
+                                        <span class="text-success">Lunas</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>SPP Desember 2024</span>
+                                        <span class="text-warning">Belum</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Infaq Rutin</span>
+                                        <span class="text-success">Lunas</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Wakaf Pembangunan</span>
+                                        <span class="text-info">Sedang diusahakan</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-islamic btn-sm w-100" onclick="showPaymentModal()">
+                                    <i class="bi bi-cash-stack me-2"></i>Bayar Sekarang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="stat-card">
+                                <h5 class="mb-3">Progress Hafalan</h5>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span>Imriti dan Alfiyah</span>
+                                        <span class="text-success">5/30 Juz</span>
+                                    </div>
+                                    <div class="progress mb-3 progress-custom">
+                                        <div class="progress-bar progress-bar-custom" style="width: 17%">17%</div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span>Hadist Arbain</span>
+                                        <span class="text-success">20/42</span>
+                                    </div>
+                                    <div class="progress progress-custom">
+                                        <div class="progress-bar progress-bar-custom" style="width: 48%">48%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="stat-card">
+                                <h5 class="mb-3">Prestasi Terbaru</h5>
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <i class="bi bi-trophy-fill text-warning"></i>
+                                        <span>Juara 1 Kejurcab</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <i class="bi bi-award-fill text-success"></i>
+                                        <span>Santri Teladan Bulan Ini</span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-star-fill text-info"></i>
+                                        <span>Nilai Terbaik Mata Pelajaran Fiqih</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Anak Content -->
+                <div id="data-anak" class="page-content">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="stat-card">
+                                <h5 class="mb-4">Data Lengkap Santri</h5>
+                                <div class="student-card">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3 text-center">
+                                            <img src="https://picsum.photos/seed/santri1/150/150" class="rounded-circle mb-3" alt="Santri">
+                                            <h6>M Agul Dinata</h6>
+                                            <span class="badge badge-islamic bg-success">Aktif</span>
+                                        </div>
+                                        <div class="col-md-9">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>NIS:</strong> 2023001</p>
+                                                    <p><strong>Kelas:</strong> MAN 3 Kelas X-7</p>
+                                                    <p><strong>Tempat Lahir:</strong> Jakarta, 15 Januari 2010</p>
+                                                    <p><strong>Alamat:</strong> Jl. Masjid No. 123, Jakarta</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>Nama Ayah:</strong> Bapak Muhammad</p>
+                                                    <p><strong>Nama Ibu:</strong> Ibu Fatimah</p>
+                                                    <p><strong>No. HP Ayah:</strong> 0812-3456-7890</p>
+                                                    <p><strong>No. HP Ibu:</strong> 0813-2345-6789</p>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <span class="achievement-badge">Hafal Imriti 80 Bait</span>
+                                                <span class="achievement-badge">Santri Terbaik</span>
+                                                <span class="achievement-badge">Prestasi Akademik</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="student-card">
+                                    <h6 class="mb-3">Informasi Kesehatan</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Golongan Darah:</strong> A</p>
+                                            <p><strong>Riwayat Alergi:</strong> Tidak ada</p>
+                                            <p><strong>Vaksinasi:</strong> Lengkap</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><strong>Berat Badan:</strong> 45 kg</p>
+                                            <p><strong>Tinggi Badan:</strong> 160 cm</p>
+                                            <p><strong>Kondisi Kesehatan:</strong> Sehat</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="student-card">
+                                    <h6 class="mb-3">Informasi Akademik</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Mata Pelajaran</th>
+                                                    <th>Nilai Akhir</th>
+                                                    <th>Predikat</th>
+                                                    <th>Keterangan</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Al-Qur'an</td>
+                                                    <td>92</td>
+                                                    <td>A</td>
+                                                    <td>Sangat Baik</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Hadist</td>
+                                                    <td>88</td>
+                                                    <td>B+</td>
+                                                    <td>Baik Sekali</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Fiqih</td>
+                                                    <td>90</td>
+                                                    <td>A</td>
+                                                    <td>Sangat Baik</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Aqidah</td>
+                                                    <td>85</td>
+                                                    <td>B+</td>
+                                                    <td>Baik Sekali</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pembayaran Content -->
+                <div id="pembayaran" class="page-content">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="mb-0">Riwayat Pembayaran Syariah</h5>
+                                    <button class="btn btn-islamic" onclick="showPaymentModal()">
+                                        <i class="bi bi-plus-circle me-2"></i>Buat Pembayaran
+                                    </button>
+                                </div>
+                                
+                                <div class="table-responsive">
+                                    <table class="table table-islamic">
+                                        <thead>
+                                            <tr>
+                                                <th>ID Transaksi</th>
+                                                <th>Tanggal</th>
+                                                <th>Jenis Pembayaran</th>
+                                                <th>Periode</th>
+                                                <th>Jumlah</th>
+                                                <th>Status</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>#TRX001</td>
+                                                <td>01 Nov 2024</td>
+                                                <td>SPP Bulanan</td>
+                                                <td>November 2024</td>
+                                                <td>Rp 350.000</td>
+                                                <td><span class="badge badge-islamic bg-success">Lunas</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-download"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>#TRX002</td>
+                                                <td>01 Oct 2024</td>
+                                                <td>SPP Bulanan</td>
+                                                <td>Oktober 2024</td>
+                                                <td>Rp 350.000</td>
+                                                <td><span class="badge badge-islamic bg-success">Lunas</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-download"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>#TRX003</td>
+                                                <td>15 Sep 2024</td>
+                                                <td>Daftar Ulang</td>
+                                                <td>Tahun Ajaran 2024/2025</td>
+                                                <td>Rp 2.500.000</td>
+                                                <td><span class="badge badge-islamic bg-success">Lunas</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-download"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>#TRX004</td>
+                                                <td>20 Aug 2024</td>
+                                                <td>Uang Seragam</td>
+                                                <td>Tahun Ajaran 2024/2025</td>
+                                                <td>Rp 750.000</td>
+                                                <td><span class="badge badge-islamic bg-success">Lunas</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-download"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-md-6">
+                                        <div class="stat-card">
+                                            <h6>Ringkasan Pembayaran</h6>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Total Tertagih:</span>
+                                                <strong>Rp 6.600.000</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Sudah Dibayar:</span>
+                                                <strong class="text-success">Rp 6.600.000</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Sisa:</span>
+                                                <strong class="text-primary">Rp 0</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="stat-card">
+                                            <h6>Pembayaran Bulan Depan</h6>
+                                            <div class="mb-3">
+                                                <p class="mb-1">SPP Desember 2024</p>
+                                                <h5 class="text-primary">Rp 350.000</h5>
+                                            </div>
+                                            <button class="btn btn-islamic w-100">
+                                                <i class="bi bi-calendar-check me-2"></i>Jadwalkan Pembayaran
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Infaq & Wakaf Content -->
+                <div id="infaq" class="page-content">
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <div class="stat-card">
+                                <h5 class="mb-4">Program Infaq & Wakaf</h5>
+                                
+                                <div class="student-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6>Infaq Rutin Bulanan</h6>
+                                            <p class="text-muted mb-2">Dukungan operasional pondok pesantren</p>
+                                            <p class="mb-0"><small>Target: 500 orang × Rp 100.000 = Rp 50.000.000/bulan</small></p>
+                                        </div>
+                                        <div class="text-end">
+                                            <h5 class="text-success">Rp 100.000</h5>
+                                            <button class="btn btn-islamic btn-sm">Infaq Sekarang</button>
+                                        </div>
+                                    </div>
+                                    <div class="progress mt-3 progress-custom">
+                                        <div class="progress-bar progress-bar-custom" style="width: 85%">85%</div>
+                                    </div>
+                                </div>
+
+                                <div class="student-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6>Wakaf Al-Qur'an</h6>
+                                            <p class="text-muted mb-2">Wakaf mushaf Al-Qur'an untuk perpustakaan</p>
+                                            <p class="mb-0"><small>Target: 1000 mushaf × Rp 150.000 = Rp 150.000.000</small></p>
+                                        </div>
+                                        <div class="text-end">
+                                            <h5 class="text-primary">Rp 150.000</h5>
+                                            <button class="btn btn-gold btn-sm">Wakaf Sekarang</button>
+                                        </div>
+                                    </div>
+                                    <div class="progress mt-3 progress-custom">
+                                        <div class="progress-bar bg-warning" style="width: 60%">60%</div>
+                                    </div>
+                                </div>
+
+                                <div class="student-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6>Wakaf Pembangunan Masjid</h6>
+                                            <p class="text-muted mb-2">Pembangunan pondok lantai tiga</p>
+                                            <p class="mb-0"><small>Target: Rp 340.000.000.000</small></p>
+                                        </div>
+                                        <div class="text-end">
+                                            <h5 class="text-info">Bebas</h5>
+                                            <button class="btn btn-gold btn-sm">Wakaf Sekarang</button>
+                                        </div>
+                                    </div>
+                                    <div class="progress mt-3 progress-custom">
+                                        <div class="progress-bar bg-info" style="width: 35%">35%</div>
+                                    </div>
+                                </div>
+
+                                <div class="student-card">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6>Beasiswa Yatim</h6>
+                                            <p class="text-muted mb-2">Dukungan pendidikan untuk santri yatim</p>
+                                            <p class="mb-0"><small>Target: 50 santri × Rp 500.000/bulan = Rp 25.000.000/bulan</small></p>
+                                        </div>
+                                        <div class="text-end">
+                                            <h5 class="text-danger">Rp 500.000</h5>
+                                            <button class="btn btn-islamic btn-sm">Donasi Sekarang</button>
+                                        </div>
+                                    </div>
+                                    <div class="progress mt-3 progress-custom">
+                                        <div class="progress-bar bg-danger" style="width: 72%">72%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <h6 class="mb-3">Riwayat Infaq & Wakaf Anda</h6>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small>Total Infaq:</small>
+                                        <strong class="text-success">Rp 2.400.000</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <small>Total Wakaf:</small>
+                                        <strong class="text-primary">Rp 1.500.000</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <small>Total Donasi:</small>
+                                        <strong class="text-danger">Rp 1.000.000</strong>
+                                    </div>
+                                </div>
+                                <hr>
+                                <h6 class="mb-3">Transaksi Terakhir</h6>
+                                <div class="mb-2">
+                                    <small class="text-muted">15 Nov 2024 - Infaq Rutin</small>
+                                    <p class="mb-0">Rp 100.000</p>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">01 Nov 2024 - Wakaf Al-Qur'an</small>
+                                    <p class="mb-0">Rp 150.000</p>
+                                </div>
+                                <div>
+                                    <small class="text-muted">20 Oct 2024 - Beasiswa Yatim</small>
+                                    <p class="mb-0">Rp 500.000</p>
+                                </div>
+                            </div>
+
+                            <div class="stat-card mt-3">
+                                <h6 class="mb-3">Keutamaan Infaq & Wakaf</h6>
+                                <div class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <small>Pahala mengalir terus</small>
+                                </div>
+                                <div class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <small>Investasi akhirat</small>
+                                </div>
+                                <div class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <small>Membantu sesama</small>
+                                </div>
+                                <div>
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <small>Dekat kepada Allah</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prestasi Content -->
+                <div id="prestasi" class="page-content">
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="stat-card">
+                                <h5 class="mb-4">Prestasi Santri</h5>
+                                
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="student-card">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-warning bg-opacity-10 rounded-circle p-3">
+                                                        <i class="bi bi-trophy-fill text-warning fs-3"></i>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h6>Juara 1 Pencak silat</h6>
+                                                    <p class="text-muted mb-2">tingkat kecamatan</p>
+                                                    <small class="text-muted">15 Oktober 2024</small>
+                                                    <div class="mt-2">
+                                                        <span class="badge badge-islamic bg-warning">Tingkat Kecamatan</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="student-card">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                                                        <i class="bi bi-award-fill text-success fs-3"></i>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h6>Santri Teladan Bulan Ini</h6>
+                                                    <p class="text-muted mb-2">Kategori: Akhlak & Prestasi</p>
+                                                    <small class="text-muted">1 November 2024</small>
+                                                    <div class="mt-2">
+                                                        <span class="badge badge-islamic bg-success">Internal</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="student-card">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-info bg-opacity-10 rounded-circle p-3">
+                                                        <i class="bi bi-star-fill text-info fs-3"></i>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h6>Nilai Terbaik Fiqih</h6>
+                                                    <p class="text-muted mb-2">Semester Ganjil 2024/2025</p>
+                                                    <small class="text-muted">20 Oktober 2024</small>
+                                                    <div class="mt-2">
+                                                        <span class="badge badge-islamic bg-info">Akademik</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="student-card">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+                                                        <i class="bi bi-book-fill text-primary fs-3"></i>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h6>Hafidz 5 Juz</h6>
+                                                    <p class="text-muted mb-2">Program Tahfidz Al-Qur'an</p>
+                                                    <small class="text-muted">5 September 2024</small>
+                                                    <div class="mt-2">
+                                                        <span class="badge badge-islamic bg-primary">Tahfidz</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="student-card">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-danger bg-opacity-10 rounded-circle p-3">
+                                                        <i class="bi bi-heart-fill text-danger fs-3"></i>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h6>Peduli Sesama</h6>
+                                                    <p class="text-muted mb-2">Kegiatan sosial ramadhan</p>
+                                                    <small class="text-muted">30 Maret 2024</small>
+                                                    <div class="mt-2">
+                                                        <span class="badge badge-islamic bg-danger">Sosial</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="student-card">
+                                            <div class="d-flex align-items-start gap-3">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-secondary bg-opacity-10 rounded-circle p-3">
+                                                        <i class="bi bi-people-fill text-secondary fs-3"></i>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h6>Ketua Kelas</h6>
+                                                    <p class="text-muted mb-2">Periode 2024/2025</p>
+                                                    <small class="text-muted">1 Juli 2024</small>
+                                                    <div class="mt-2">
+                                                        <span class="badge badge-islamic bg-secondary">Kepemimpinan</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-md-4">
+                                        <div class="stat-card text-center">
+                                            <h2 class="text-primary mb-2">6</h2>
+                                            <p class="mb-0">Total Prestasi</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-card text-center">
+                                            <h2 class="text-success mb-2">2</h2>
+                                            <p class="mb-0">Juara 1</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-card text-center">
+                                            <h2 class="text-info mb-2">5</h2>
+                                            <p class="mb-0">Juz Dihafal</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jadwal Kegiatan Content -->
+                <div id="jadwal" class="page-content">
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <div class="stat-card">
+                                <h5 class="mb-4">Jadwal Kegiatan Santri</h5>
+                                
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Sholat Subuh Berjamaah</h6>
+                                            <p class="text-muted mb-0">Wajib bagi semua santri</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>04:30 - 05:00</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Ngaji weton</h6>
+                                            <p class="text-muted mb-0">Kitab: Fathul mu'in</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>05:00 - 06:00</strong>
+                                            <p class="text-muted mb-0">Senin - Kamis</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Sarapan Pagi</h6>
+                                            <p class="text-muted mb-0">Bersama di pondok</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>06:30 - 07:00</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Belajar Formal</h6>
+                                            <p class="text-muted mb-0">Kurikulum nasional</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>07:30 - 12:00</strong>
+                                            <p class="text-muted mb-0">Sabtu - Kamis</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Istirahat & Sholat Dzuhur</h6>
+                                            <p class="text-muted mb-0">sholat berjamaah</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>12:00 - 14:30</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Sholat Ashar</h6>
+                                            <p class="text-muted mb-0">Sholat Berjamaah</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>14:40 - 15:00</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Olahraga & Ekstrakurikuler</h6>
+                                            <p class="text-muted mb-0">Pengembangan bakat minat</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>15:30 - 17:00</strong>
+                                            <p class="text-muted mb-0">Selasa & Jumat</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Sholat Maghrib</h6>
+                                            <p class="text-muted mb-0">Berjamaah di ndalem</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>18:00 - 18:10</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Madrasatul Quran</h6>
+                                            <p class="text-muted mb-0">Di ndalem</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>18:00 - 18:10</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Madrasatul Diniyah</h6>
+                                            <p class="text-muted mb-0">Sesuai Kelasnya masing-masing </p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>20:00 - 21:00</strong>
+                                            <p class="text-muted mb-0">Libur hari senin dan kamis</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="schedule-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">Istirahat Malam</h6>
+                                            <p class="text-muted mb-0">Tidur dan evaluasi harian</p>
+                                        </div>
+                                        <div class="text-end">
+                                            <strong>21:00 - 04:00</strong>
+                                            <p class="text-muted mb-0">Setiap Hari</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <h6 class="mb-3">Kegiatan Khusus Minggu Ini</h6>
+                                <div class="mb-3">
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-calendar-event me-2"></i>
+                                        <strong>Selasa, 26 Nov</strong><br>
+                                        <small>Lomba Cerdas Cermat Islam</small>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-calendar-event me-2"></i>
+                                        <strong>Kamis, 28 Nov</strong><br>
+                                        <small>Roan akbar</small>
+                                    </div>
+                                    <div class="alert alert-success">
+                                        <i class="bi bi-calendar-event me-2"></i>
+                                        <strong>Jumat, 29 Nov</strong><br>
+                                        <small>Maulid Nabi Muhammad SAW</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <h6 class="mb-3">Kalender Akademik</h6>
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item px-0">
+                                        <small class="text-muted">1 Des 2025</small>
+                                        <p class="mb-0">Ujian Diniyah</p>
+                                    </div>
+                                    <div class="list-group-item px-0">
+                                        <small class="text-muted">18 Des 2025</small>
+                                        <p class="mb-0">Libur Semester Ganjil</p>
+                                    </div>
+                                    <div class="list-group-item px-0">
+                                        <small class="text-muted">3 Jan 2026</small>
+                                        <p class="mb-0">Masuk Semester Genap</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pesan dari Abah Umik Content -->
+                <div id="pesan" class="page-content">
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <div class="stat-card">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="mb-0">Pesan dari Abah/Umik</h5>
+                                    <button class="btn btn-islamic btn-sm">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                                    </button>
+                                </div>
+
+                                <div class="message-card unread">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="d-flex gap-3">
+                                            <img src="https://picsum.photos/seed/Abah1/50/50" class="rounded-circle" alt="Ustadz">
+                                            <div>
+                                                <h6 class="mb-1">Kh. Ainur Rofiq Al Amin</h6>
+                                                <small class="text-muted">Pelindung Pondok Pesantren Al Hadi 2</small>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">2 jam yang lalu</small>
+                                    </div>
+                                    <p class="mb-2">Assalamu'alaikum wr. wb. Bapak/Ibu wali santri, kami ingin menginformasikan bahwa M Agul Dinata menunjukkan peningkatan yang signifikan dalam Pencak Silat. Mohan dukungan terus dari orang tua untuk motivasi belajarnya. Terima kasih.</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-reply me-1"></i>Balas
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-check2 me-1"></i>Tandai Dibaca
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="message-card">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="d-flex gap-3">
+                                            <img src="https://picsum.photos/seed/Umik1/50/50" class="rounded-circle" alt="Ustadzah">
+                                            <div>
+                                                <h6 class="mb-1">Dr. HJ. Umi Chaidaroh Sholeh</h6>
+                                                <small class="text-muted">Pengasuh POndok Pesantren Al Hadi 2</small>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">1 hari yang lalu</small>
+                                    </div>
+                                    <p class="mb-2">Bapak/Ibu, minggu depan akan ada HBH. Dimohon untuk datang. Jazakumullah khairan.</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-reply me-1"></i>Balas
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="message-card">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="d-flex gap-3">
+                                            <img src="https://picsum.photos/seed/ustadz2/50/50" class="rounded-circle" alt="Ustadz">
+                                            <div>
+                                                <h6 class="mb-1">Ustadz Asep</h6>
+                                                <small class="text-muted">Koordinator Hafalan</small>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">3 hari yang lalu</small>
+                                    </div>
+                                    <p class="mb-2">Selamat!M Agul Dinata telah berhasil menghafal Imriti. Akan ada sertifikat dan penghargaan dari pondok. Semoga terus istiqamah.</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-reply me-1"></i>Balas
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="message-card">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div class="d-flex gap-3">
+                                            <img src="https://picsum.photos/seed/admin1/50/50" class="rounded-circle" alt="Admin">
+                                            <div>
+                                                <h6 class="mb-1">Admin Pondok</h6>
+                                                <small class="text-muted">Pengumuman Umum</small>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">1 minggu yang lalu</small>
+                                    </div>
+                                    <p class="mb-2">Pengumuman: Libur semester ganjil akan dimulai tanggal 18 Desember 2025. Santri diharapkan kembali pada tanggal 3 Januari 2026. Mohon perhatian orang tua.</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-reply me-1"></i>Balas
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="stat-card">
+                                <h6 class="mb-3">Ringkasan Pesan</h6>
+                                <div class="text-center mb-3">
+                                    <h2 class="text-primary mb-1">2</h2>
+                                    <small class="text-muted">Pesan Belum Dibaca</small>
+                                </div>
+                                <div class="text-center">
+                                    <h2 class="text-success mb-1">12</h2>
+                                    <small class="text-muted">Total Pesan Bulan Ini</small>
+                                </div>
+                            </div>
+
+                            <div class="stat-card">
+                                <h6 class="mb-3">Kirim Pesan ke Ustadz Asep</h6>
+                                <form>
+                                    <div class="mb-3">
+                                        <select class="form-control form-control-islamic">
+                                            <option>Pilih Abah/Umik</option>
+                                            <option>Kh. Ainur Rofiq Al Amin</option>
+                                            <option>Dr. HJ. Umi Chaidaroh Sholeh</option>
+                                            <option>Ustadz Asep</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea class="form-control form-control-islamic" rows="4" placeholder="Tulis pesan Anda..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-islamic w-100">
+                                        <i class="bi bi-send me-2"></i>Kirim Pesan
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="stat-card">
+                                <h6 class="mb-3">Kontak Darurat</h6>
+                                <div class="list-group list-group-flush">
+                                    <div class="list-group-item px-0">
+                                        <i class="bi bi-telephone-fill text-primary me-2"></i>
+                                        Kantor Pondok: (021) 1234567
+                                    </div>
+                                    <div class="list-group-item px-0">
+                                        <i class="bi bi-whatsapp text-success me-2"></i>
+                                        WA Darurat: 0812-3456-7890
+                                    </div>
+                                    <div class="list-group-item px-0">
+                                        <i class="bi bi-envelope text-info me-2"></i>
+                                        Email: info@pondok.sch.id
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Payment Modal -->
+        <div class="modal fade" id="paymentModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="bi bi-cash-stack me-2"></i>Pembayaran Syariah
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="paymentForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Pilih Jenis Pembayaran</h6>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="paymentType" value="spp" id="spp" checked>
+                                            <label class="form-check-label w-100" for="spp">
+                                                <h6 class="mb-1">SPP Bulanan</h6>
+                                                <small class="text-muted">Biaya pendidikan rutin setiap bulan</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="paymentType" value="infaq" id="infaq">
+                                            <label class="form-check-label w-100" for="infaq">
+                                                <h6 class="mb-1">Infaq</h6>
+                                                <small class="text-muted">Sedekah untuk kemajuan pondok</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="paymentType" value="wakaf" id="wakaf">
+                                            <label class="form-check-label w-100" for="wakaf">
+                                                <h6 class="mb-1">Wakaf</h6>
+                                                <small class="text-muted">Wakaf untuk fasilitas pendidikan</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Detail Pembayaran</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label">Bulan</label>
+                                        <select class="form-control form-control-islamic" id="bulan">
+                                            <option>Desember 2024</option>
+                                            <option>Januari 2025</option>
+                                            <option>Februari 2025</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Jumlah (Rp)</label>
+                                        <input type="text" class="form-control form-control-islamic" id="jumlah" value="350000">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Metode Pembayaran</label>
+                                        <select class="form-control form-control-islamic">
+                                            <option>Transfer Bank Syariah</option>
+                                            <option>Muamalat Digital</option>
+                                            <option>BSI Mobile</option>
+                                            <option>OVO (Syariah)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="button" class="btn btn-islamic" onclick="processPayment()">
+                            <i class="bi bi-cash-stack me-2"></i>Proses Pembayaran
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Page management
+        let currentPage = 'login';
+        let currentUser = null;
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Show loading
+            document.querySelector('.loading-spinner').classList.add('active');
+            
+            // Simulate authentication
+            setTimeout(() => {
+                if (username === 'wali' && password === 'wali123') {
+                    currentUser = username;
+                    localStorage.setItem('currentUser', username);
+                    showPage('waliDashboard');
+                    showNotification('Assalamu\'alaikum! Login berhasil', 'success');
+                } else {
+                    showNotification('Username atau password salah!', 'danger');
+                }
+                document.querySelector('.loading-spinner').classList.remove('active');
+            }, 1500);
+        });
+
+        // Show page function
+        function showPage(pageId) {
+            // Hide all pages
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('waliDashboard').style.display = 'none';
+            
+            // Show selected page
+            if (pageId === 'loginPage') {
+                document.getElementById(pageId).style.display = 'flex';
+            } else {
+                document.getElementById(pageId).style.display = 'flex';
+            }
+            currentPage = pageId;
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                localStorage.removeItem('currentUser');
+                currentUser = null;
+                showPage('loginPage');
+                showNotification('Assalamu\'alaikum wa rahmatullahi wa barakatuh', 'info');
+            }
+        }
+
+        // Show payment modal
+        function showPaymentModal() {
+            const modal = new bootstrap.Modal(document.getElementById('paymentModal'));
+            modal.show();
+        }
+
+        // Process payment
+        function processPayment() {
+            document.querySelector('.loading-spinner').classList.add('active');
+            
+            setTimeout(() => {
+                document.querySelector('.loading-spinner').classList.remove('active');
+                bootstrap.Modal.getInstance(document.getElementById('paymentModal')).hide();
+                showNotification('Pembayaran syariah berhasil! Jazakumullah khairan', 'success');
+            }, 2000);
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const toastHtml = `
+                <div class="toast align-items-center text-white bg-${type} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            
+            const toastContainer = document.createElement('div');
+            toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            toastContainer.innerHTML = toastHtml;
+            document.body.appendChild(toastContainer);
+            
+            const toast = new bootstrap.Toast(toastContainer.querySelector('.toast'));
+            toast.show();
+            
+            setTimeout(() => {
+                toastContainer.remove();
+            }, 5000);
+        }
+
+        // Menu navigation with page switching
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all menu items
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                // Get page name
+                const pageName = this.dataset.page;
+                
+                // Hide all page contents
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Show selected page content
+                const targetPage = document.getElementById(pageName);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    
+                    // Update page title
+                    const pageTitle = this.querySelector('span').textContent;
+                    document.getElementById('pageTitle').textContent = pageTitle;
+                    
+                    // Show notification
+                    showNotification(`Membuka halaman ${pageTitle}`, 'info');
+                }
+            });
+        });
+
+        // Check if user is logged in on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = savedUser;
+                showPage('waliDashboard');
+            }
+        });
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        }
+
+        // Add mobile menu button if needed
+        if (window.innerWidth <= 768) {
+            const mobileMenuBtn = document.createElement('button');
+            mobileMenuBtn.className = 'btn btn-light d-md-none position-fixed';
+            mobileMenuBtn.style.cssText = 'top: 20px; left: 20px; z-index: 1001; background: var(--primary-green); color: white; border: none;';
+            mobileMenuBtn.innerHTML = '<i class="bi bi-list"></i>';
+            mobileMenuBtn.onclick = toggleSidebar;
+            document.body.appendChild(mobileMenuBtn);
+        }
+
+        // Update prayer times (simulation)
+        function updatePrayerTimes() {
+            const prayerTimes = [
+                { name: 'Subuh', time: '04:30' },
+                { name: 'Dzuhur', time: '12:05' },
+                { name: 'Ashar', time: '15:30' },
+                { name: 'Maghrib', time: '18:15' },
+                { name: 'Isya', time: '19:30' }
+            ];
+            
+            const now = new Date();
+            const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            // Find next prayer time
+            let nextPrayer = null;
+            for (let prayer of prayerTimes) {
+                if (prayer.time > currentTime) {
+                    nextPrayer = prayer;
+                    break;
+                }
+            }
+            
+            if (nextPrayer) {
+                document.querySelectorAll('.prayer-time .time').forEach(el => {
+                    el.textContent = `${nextPrayer.name} ${nextPrayer.time}`;
+                });
+            }
+        }
+
+        // Update prayer times every minute
+        setInterval(updatePrayerTimes, 60000);
+        updatePrayerTimes();
+    </script>
+</body>
+</html>
